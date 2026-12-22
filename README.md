@@ -8,7 +8,7 @@ A console-based payroll management system in **Java**, built around core **Objec
 
 ---
 
-## ✨ Features
+Features
 
 | # | Feature | Implemented with |
 |---|---|---|
@@ -27,7 +27,7 @@ Data persists between runs through Java serialization (`DataStore`).
 
 ---
 
-## 🧱 OOP concepts used
+ OOP concepts used
 
 | Concept | Where |
 |---|---|
@@ -44,7 +44,7 @@ Data persists between runs through Java serialization (`DataStore`).
 
 ---
 
-## 📁 Project structure
+ Project structure
 
 ```
 src/
@@ -63,7 +63,7 @@ docs/
 
 ---
 
-## ▶️ How to run
+ How to run
 
 Requires **JDK 17+**.
 
@@ -121,7 +121,7 @@ NET TAKE-HOME PAY       :    73,883.05
 
 ---
 
-## 🖥️ Web dashboard (UI prototype)
+ Web dashboard (UI prototype)
 
 `docs/index.html` is a standalone front-end prototype showing what a GUI for PayrollSys could look like: an employee list with filters and sorting, a payslip view, payroll history, a deductions overview, a leave ledger and CSV export.
 
@@ -131,10 +131,10 @@ NET TAKE-HOME PAY       :    73,883.05
 
 ---
 
-## 👥 Team
+ Team
 
-- Maanya Oberoi
-- Aiyana Agrawal
-- Manvi Segan
+- Maanya Oberoi(N144)
+- Aiyana Agrawal(N143)
+- Manvi Segan(146)
 
 Faculty: Anuja Narvekar
