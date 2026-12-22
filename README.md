@@ -135,6 +135,6 @@ NET TAKE-HOME PAY       :    73,883.05
 
 - Maanya Oberoi(N144)
 - Aiyana Agrawal(N143)
-- Manvi Segan(146)
+- Manvi Segan(N146)
 
 Faculty: Anuja Narvekar
