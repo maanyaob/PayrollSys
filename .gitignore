@@ -1,0 +1,9 @@
+out/
+*.class
+*.ser
+*.csv
+.DS_Store
+__MACOSX/
+.idea/
+.vscode/
+*.iml

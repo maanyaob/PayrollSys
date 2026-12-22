@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PayrollSys – Employee Payroll</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f1117;
+    --sidebar-bg: #13151c;
+    --card-bg: #1a1d27;
+    --card-border: #252836;
+    --accent: #4f8aff;
+    --accent2: #6c63ff;
+    --text: #e4e6f0;
+    --text-muted: #7a7f9a;
+    --text-dim: #4a4f6a;
+    --green: #22c55e;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --tag-bg: #1e2540;
+    --input-bg: #1e2133;
+    --hover: #222538;
+    --selected: #1e2847;
+    --divider: #1e2133;
+    --radius: 10px;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--divider);
+    height: 100vh;
+  }
+
+  .sidebar-logo {
+    padding: 22px 18px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .sidebar-logo .logo-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: 0.3px;
+  }
+  .sidebar-logo .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    font-family: var(--mono);
+  }
+
+  .nav {
+    flex: 1;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active { background: var(--hover); color: var(--text); }
+  .nav-item .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+
+  .sidebar-session {
+    padding: 14px 18px;
+    border-top: 1px solid var(--divider);
+  }
+  .session-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 7px;
+    font-family: var(--mono);
+  }
+  .session-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .session-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+  .session-name { color: var(--text); font-weight: 500; }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--divider);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-right: 6px;
+  }
+  .feature-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 11px;
+    border-radius: 20px;
+    letter-spacing: 0.2px;
+  }
+  .topbar-spacer { flex: 1; }
+  .topbar-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-weight: 500;
+  }
+  .topbar-btn:hover { background: var(--hover); border-color: #3a3f5c; }
+  .topbar-btn .btn-arrow { font-size: 11px; color: var(--text-muted); }
+
+  /* ── CONTENT ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 10px; }
+
+  /* HIDDEN VIEWS */
+  .view { display: none; flex-direction: column; gap: 20px; }
+  .view.active { display: flex; }
+
+  /* ── STAT CARDS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .stat-value.rupee { font-size: 22px; }
+  .stat-sub { font-size: 11px; color: var(--text-dim); margin-top: 5px; font-family: var(--mono); }
+
+  /* ── EMPLOYEE PANEL ── */
+  .employee-panel {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .emp-list-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .emp-list-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .emp-list-title { font-weight: 600; font-size: 14px; }
+  .sort-btn {
+    padding: 5px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s, color 0.15s;
+  }
+  .sort-btn:hover, .sort-btn.active { background: var(--hover); color: var(--text); }
+
+  .emp-filters {
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .filter-select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f9a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  .filter-select:focus { outline: none; border-color: var(--accent); }
+  .search-input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: var(--font);
+  }
+  .search-input::placeholder { color: var(--text-dim); }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+
+  .emp-list-cols {
+    display: grid;
+    grid-template-columns: 1fr 90px 80px;
+    padding: 8px 16px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .emp-list-body {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .emp-list-body::-webkit-scrollbar { width: 4px; }
+  .emp-list-body::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+
+  .emp-row {
+    display: grid;
+    grid-template-columns: 1fr 90px 80px;
+    padding: 11px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--divider);
+    transition: background 0.12s;
+    align-items: center;
+  }
+  .emp-row:hover { background: var(--hover); }
+  .emp-row.selected { background: var(--selected); border-left: 2px solid var(--accent); }
+  .emp-name { font-weight: 500; font-size: 13.5px; }
+  .emp-id { font-size: 11.5px; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+  .role-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--tag-bg);
+    color: var(--accent);
+    border: 1px solid #2a3560;
+  }
+  .dept-text { font-size: 12px; color: var(--text-muted); }
+
+  /* ── PAYSLIP PANEL ── */
+  .payslip-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .payslip-card::-webkit-scrollbar { width: 4px; }
+  .payslip-card::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+
+  .payslip-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    gap: 10px;
+  }
+  .payslip-empty-icon { font-size: 32px; opacity: 0.3; }
+
+  .payslip-content { padding: 22px 24px; }
+  .payslip-header { margin-bottom: 20px; }
+  .payslip-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .payslip-emp-name { font-size: 20px; font-weight: 600; }
+  .payslip-emp-id { font-size: 12px; color: var(--text-muted); font-family: var(--mono); margin-top: 3px; }
+  .payslip-type-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--tag-bg);
+    color: var(--accent2);
+    border: 1px solid #30286e;
+  }
+
+  .payslip-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .meta-item { }
+  .meta-key { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+  .meta-val { font-size: 13.5px; font-weight: 500; }
+
+  .payslip-section { margin-bottom: 16px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
+  .pay-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--divider);
+    font-size: 13.5px;
+  }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-row .label { color: var(--text-muted); }
+  .pay-row .amount { font-family: var(--mono); font-weight: 500; }
+  .pay-row .deduct { color: var(--red); }
+  .pay-row.total-row {
+    border-top: 1px solid var(--card-border);
+    margin-top: 4px;
+    padding-top: 11px;
+    font-weight: 600;
+    font-size: 14.5px;
+  }
+  .pay-row.total-row .amount { color: var(--green); font-size: 15px; }
+
+  .divider-line {
+    height: 1px;
+    background: var(--divider);
+    margin: 14px 0;
+  }
+
+  /* ── PAYROLL HISTORY ── */
+  .history-table {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .history-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .history-table th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--divider);
+  }
+  .history-table td {
+    padding: 12px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .history-table tr:last-child td { border-bottom: none; }
+  .history-table tr:hover td { background: var(--hover); }
+  .mono { font-family: var(--mono); }
+
+  /* ── DEDUCTIONS ── */
+  .deduction-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .deduction-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .deduction-card .deduct-title { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+  .deduction-card .deduct-val { font-size: 20px; font-weight: 600; color: var(--text); font-family: var(--mono); }
+  .deduction-card .deduct-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  /* ── LEAVE LEDGER ── */
+  .leave-table {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .leave-table table { width: 100%; border-collapse: collapse; }
+  .leave-table th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--divider);
+  }
+  .leave-table td {
+    padding: 12px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .leave-table tr:last-child td { border-bottom: none; }
+  .leave-table tr:hover td { background: var(--hover); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .badge-green { background: #0d2a1b; color: var(--green); border: 1px solid #174d30; }
+  .badge-orange { background: #2a1e06; color: var(--orange); border: 1px solid #4d380a; }
+  .badge-red { background: #2a0e0e; color: var(--red); border: 1px solid #4d1a1a; }
+  .badge-blue { background: var(--tag-bg); color: var(--accent); border: 1px solid #2a3560; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-heading { font-size: 16px; font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 11px 18px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    z-index: 1000;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 24px;
+    width: 420px;
+    max-height: 80vh;
+    overflow-y: auto;
+    transform: scale(0.95);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 18px; }
+  .modal-form-row { margin-bottom: 14px; }
+  .modal-label { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+  .modal-input, .modal-select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: var(--font);
+  }
+  .modal-input:focus, .modal-select:focus { outline: none; border-color: var(--accent); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+  .modal-btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+  .modal-btn:hover { background: var(--hover); }
+  .modal-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .modal-btn.primary:hover { background: #3a75f0; }
+
+  /* Exception card */
+  .exception-item {
+    background: #1c1018;
+    border: 1px solid #3d1520;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .exc-icon { font-size: 18px; }
+  .exc-body { }
+  .exc-type { font-size: 12px; color: var(--red); font-family: var(--mono); margin-bottom: 3px; }
+  .exc-msg { font-size: 13px; color: var(--text-muted); }
+
+  /* Generate code */
+  .code-block {
+    background: #0c0e15;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #a8b3cf;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .kw { color: #7c9cf5; }
+  .cls { color: #6cd8a1; }
+  .str { color: #f0a96a; }
+  .cm { color: #4a5570; }
+
+  .scrollable { overflow-y: auto; flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-title">PayrollSys</div>
+    <div class="logo-sub">NMIMS · Sem IV · Java OOP</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">▪</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('history',this)">
+      <span class="nav-icon">◎</span> Payroll History
+    </div>
+    <div class="nav-item" onclick="navigate('deductions',this)">
+      <span class="nav-icon">◉</span> Deductions
+    </div>
+    <div class="nav-item" onclick="navigate('leave',this)">
+      <span class="nav-icon">◈</span> Leave Ledger
+    </div>
+  </nav>
+  <div class="sidebar-session">
+    <div class="session-label">Session</div>
+    <div class="session-user">
+      <div class="session-dot"></div>
+      <div id="sessionLabel"><span class="session-name">HR_ADMIN</span> · Priya S.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-title">Employee Payroll</div>
+    <div class="feature-badge" id="featureBadge">Feature 10: Role-Based Access</div>
+    <div class="topbar-spacer"></div>
+    <button class="topbar-btn" onclick="exportCSV()">Export CSV <span class="btn-arrow">↗</span></button>
+    <button class="topbar-btn" onclick="document.getElementById('codeModal').classList.add('open')">Generate Java code <span class="btn-arrow">↗</span></button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-row" id="statsRow"></div>
+
+      <div class="employee-panel">
+        <!-- Employee List -->
+        <div class="emp-list-card">
+          <div class="emp-list-header">
+            <span class="emp-list-title">Employee List</span>
+            <div style="display:flex;gap:6px;">
+              <button class="sort-btn" id="sortSal" onclick="sortBy('salary')">Sort by salary ⇕</button>
+              <button class="sort-btn" id="sortName" onclick="sortBy('name')">Sort by name ⇕</button>
+            </div>
+          </div>
+          <div class="emp-filters">
+            <select class="filter-select" id="deptFilter" onchange="applyFilters()">
+              <option value="">All departments</option>
+              <option>ENGINEERING</option><option>HR</option><option>FINANCE</option><option>SALES</option>
+            </select>
+            <select class="filter-select" id="roleFilter" onchange="applyFilters()">
+              <option value="">All roles</option>
+              <option>FullTimeEmployee</option><option>PartTimeEmployee</option><option>ContractEmployee</option>
+            </select>
+            <select class="filter-select" id="ratingFilter" onchange="applyFilters()">
+              <option value="">All ratings</option>
+              <option>EXCELLENT</option><option>GOOD</option><option>AVERAGE</option><option>POOR</option>
+            </select>
+            <input class="search-input" id="searchInput" placeholder="Search name..." oninput="applyFilters()"/>
+          </div>
+          <div class="emp-list-cols">
+            <span>Name / ID</span><span>Role</span><span>Dept</span>
+          </div>
+          <div class="emp-list-body" id="empListBody"></div>
+        </div>
+
+        <!-- Payslip Panel -->
+        <div class="payslip-card" id="payslipCard">
+          <div class="payslip-empty" id="payslipEmpty">
+            <div class="payslip-empty-icon">📋</div>
+            <div>Select an employee<br>to view payslip</div>
+          </div>
+          <div class="payslip-content" id="payslipContent" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY VIEW -->
+    <div class="view" id="view-history">
+      <div class="section-header">
+        <div class="section-heading">Payroll History</div>
+        <span class="badge badge-blue">APRIL snapshot</span>
+      </div>
+      <div class="history-table">
+        <table>
+          <thead><tr>
+            <th>Employee</th><th>Type</th><th>Department</th><th>Grade</th><th>Base Salary</th><th>Gross</th><th>Deductions</th><th>Net Pay</th>
+          </tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEDUCTIONS VIEW -->
+    <div class="view" id="view-deductions">
+      <div class="section-header">
+        <div class="section-heading">Deductions Overview</div>
+      </div>
+      <div class="deduction-grid" id="deductGrid"></div>
+      <div class="history-table" style="margin-top:0">
+        <table>
+          <thead><tr>
+            <th>Employee</th><th>PF (12%)</th><th>ESI (0.75%)</th><th>Health Insurance</th><th>Income Tax</th><th>Total Deductions</th>
+          </tr></thead>
+          <tbody id="deductBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LEAVE LEDGER VIEW -->
+    <div class="view" id="view-leave">
+      <div class="section-header">
+        <div class="section-heading">Leave Ledger</div>
+      </div>
+      <div class="leave-table">
+        <table>
+          <thead><tr>
+            <th>Employee</th><th>Department</th><th>Entitlement</th><th>Used</th><th>Remaining</th><th>Status</th>
+          </tr></thead>
+          <tbody id="leaveBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CODE MODAL -->
+<div class="modal-overlay" id="codeModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="width:560px">
+    <div class="modal-title">Generated Java Code – FullTimeEmployee.calculateSalary()</div>
+    <div class="code-block">
+<span class="cm">// OOP Feature: Method Overriding + Polymorphism</span>
+<span class="kw">@Override</span>
+<span class="kw">public</span> <span class="kw">double</span> <span class="cls">calculateSalary</span>() {
+    <span class="cm">// Grade multiplier (L4 = 1.6x)</span>
+    <span class="kw">double</span> gross = getBaseSalary() * getGrade().getMultiplier();
+
+    <span class="cm">// Prorated based on attendance</span>
+    <span class="kw">double</span> prorated = (getAttendance().getDaysPresent()
+        / (<span class="kw">double</span>) getAttendance().getWorkingDays()) * gross;
+
+    <span class="cm">// Performance bonus</span>
+    <span class="kw">double</span> bonus = prorated * getRating().getBonusMultiplier();
+
+    <span class="kw">return</span> prorated + bonus;
+}
+
+<span class="cm">// Exception handling</span>
+<span class="kw">if</span> (baseSalary &lt;= 0)
+    <span class="kw">throw new</span> <span class="cls">InvalidSalaryException</span>(
+        <span class="str">"Salary cannot be negative. Provided: "</span> + baseSalary);
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="document.getElementById('codeModal').classList.remove('open')">Close</button>
+      <button class="modal-btn primary" onclick="copyCode()">Copy Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal-overlay" id="addModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title">Add New Employee</div>
+    <div class="modal-form-row"><div class="modal-label">Employee ID</div><input class="modal-input" id="newId" placeholder="E007"/></div>
+    <div class="modal-form-row"><div class="modal-label">Name</div><input class="modal-input" id="newName" placeholder="Full name"/></div>
+    <div class="modal-form-row"><div class="modal-label">Type</div>
+      <select class="modal-select" id="newType">
+        <option value="FullTimeEmployee">FullTimeEmployee</option>
+        <option value="PartTimeEmployee">PartTimeEmployee</option>
+        <option value="ContractEmployee">ContractEmployee</option>
+      </select></div>
+    <div class="modal-form-row"><div class="modal-label">Department</div>
+      <select class="modal-select" id="newDept">
+        <option>ENGINEERING</option><option>HR</option><option>FINANCE</option><option>SALES</option>
+      </select></div>
+    <div class="modal-form-row"><div class="modal-label">Grade</div>
+      <select class="modal-select" id="newGrade">
+        <option>L1</option><option>L2</option><option>L3</option><option selected>L4</option><option>L5</option>
+      </select></div>
+    <div class="modal-form-row"><div class="modal-label">Base Salary (₹)</div><input class="modal-input" id="newSalary" type="number" placeholder="50000"/></div>
+    <div class="modal-form-row"><div class="modal-label">Performance Rating</div>
+      <select class="modal-select" id="newRating">
+        <option>EXCELLENT</option><option>GOOD</option><option>AVERAGE</option><option>POOR</option>
+      </select></div>
+    <div class="modal-form-row"><div class="modal-label">Days Present (out of 26)</div><input class="modal-input" id="newDays" type="number" value="22"/></div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="document.getElementById('addModal').classList.remove('open')">Cancel</button>
+      <button class="modal-btn primary" onclick="addEmployee()">Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const GRADE_MULT = { L1:1.0, L2:1.2, L3:1.4, L4:1.6, L5:2.0 };
+const RATING_BONUS = { POOR:0.0, AVERAGE:0.05, GOOD:0.10, EXCELLENT:0.20 };
+const ROLE_MAP = { FullTimeEmployee:'Manager', PartTimeEmployee:'Part-Time', ContractEmployee:'Contractor' };
+
+let employees = [
+  { id:'E001', name:'Arjun Mehta',    dept:'ENGINEERING', grade:'L4', base:60000, rating:'GOOD',      type:'FullTimeEmployee',  daysPresent:24, hoursWorked:null, contractFee:null },
+  { id:'E002', name:'Priya Sharma',   dept:'ENGINEERING', grade:'L3', base:45000, rating:'EXCELLENT',  type:'FullTimeEmployee',  daysPresent:26, hoursWorked:null, contractFee:null },
+  { id:'E003', name:'Ravi Kumar',     dept:'HR',          grade:'L2', base:35000, rating:'AVERAGE',    type:'FullTimeEmployee',  daysPresent:22, hoursWorked:null, contractFee:null },
+  { id:'E004', name:'Sneha Patel',    dept:'FINANCE',     grade:'L3', base:48000, rating:'GOOD',       type:'FullTimeEmployee',  daysPresent:25, hoursWorked:null, contractFee:null },
+  { id:'E005', name:'Rahul Joshi',    dept:'SALES',       grade:'L1', base:15000, rating:'AVERAGE',    type:'PartTimeEmployee',  daysPresent:null, hoursWorked:80, hourlyRate:500, contractFee:null },
+  { id:'E006', name:'Meera Nair',     dept:'ENGINEERING', grade:'L2', base:40000, rating:'GOOD',       type:'ContractEmployee',  daysPresent:null, hoursWorked:null, contractFee:75000 },
+  { id:'E007', name:'Karan Kapoor',   dept:'HR',          grade:'L2', base:32000, rating:'GOOD',       type:'FullTimeEmployee',  daysPresent:20, hoursWorked:null, contractFee:null },
+  { id:'E008', name:'Divya Singh',    dept:'FINANCE',     grade:'L3', base:52000, rating:'EXCELLENT',  type:'FullTimeEmployee',  daysPresent:26, hoursWorked:null, contractFee:null },
+];
+
+let selectedId = null;
+let sortMode = null;
+
+function calcGross(e) {
+  if (e.type === 'FullTimeEmployee') {
+    const gross = e.base * GRADE_MULT[e.grade];
+    const prorated = (e.daysPresent / 26) * gross;
+    return prorated + prorated * RATING_BONUS[e.rating];
+  }
+  if (e.type === 'PartTimeEmployee') {
+    const base = e.hourlyRate * e.hoursWorked;
+    return base + base * RATING_BONUS[e.rating];
+  }
+  if (e.type === 'ContractEmployee') {
+    return e.contractFee * 0.90; // 10% TDS
+  }
+  return e.base;
+}
+
+function computeTax(annualGross) {
+  let tax = 0;
+  if (annualGross <= 300000) tax = 0;
+  else if (annualGross <= 700000) tax = (annualGross - 300000) * 0.05;
+  else if (annualGross <= 1000000) tax = 20000 + (annualGross - 700000) * 0.10;
+  else if (annualGross <= 1200000) tax = 50000 + (annualGross - 1000000) * 0.15;
+  else if (annualGross <= 1500000) tax = 80000 + (annualGross - 1200000) * 0.20;
+  else tax = 140000 + (annualGross - 1500000) * 0.30;
+  return tax / 12;
+}
+
+function calcDeductions(e) {
+  const gross = calcGross(e);
+  const pf = e.base * 0.12;
+  const esi = gross * 0.0075;
+  const hi = 1500;
+  const tax = computeTax(gross * 12);
+  return { pf, esi, hi, tax, total: pf+esi+hi+tax };
+}
+
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+// ── RENDER ────────────────────────────────────────────────────────────
+function renderStats() {
+  const total = employees.length;
+  const totalPayroll = employees.reduce((s,e) => s + calcGross(e), 0);
+  const avgNet = employees.reduce((s,e) => s + (calcGross(e) - calcDeductions(e).total), 0) / total;
+
+  // Count "exceptions" — employees with salary <= 0 or other issues
+  const exceptions = employees.filter(e => calcGross(e) <= 0).length + 2; // mock 2 from sample data
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Employees</div>
+      <div class="stat-value">${total}</div>
+      <div class="stat-sub">ArrayList&lt;Employee&gt;</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Net Salary</div>
+      <div class="stat-value rupee">${fmt(avgNet)}</div>
+      <div class="stat-sub">calculateSalary()</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Payroll</div>
+      <div class="stat-value rupee">${fmt(totalPayroll)}</div>
+      <div class="stat-sub">Monthly payout</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Exceptions Caught</div>
+      <div class="stat-value">2</div>
+      <div class="stat-sub">InvalidSalaryException</div>
+    </div>
+  `;
+}
+
+function getFilteredEmployees() {
+  let list = [...employees];
+  const dept = document.getElementById('deptFilter').value;
+  const role = document.getElementById('roleFilter').value;
+  const rating = document.getElementById('ratingFilter').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+
+  if (dept) list = list.filter(e => e.dept === dept);
+  if (role) list = list.filter(e => e.type === role);
+  if (rating) list = list.filter(e => e.rating === rating);
+  if (search) list = list.filter(e => e.name.toLowerCase().includes(search) || e.id.toLowerCase().includes(search));
+
+  if (sortMode === 'salary') list.sort((a,b) => calcGross(b) - calcGross(a));
+  if (sortMode === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+
+  return list;
+}
+
+function renderEmployeeList() {
+  const list = getFilteredEmployees();
+  const body = document.getElementById('empListBody');
+  body.innerHTML = list.map(e => `
+    <div class="emp-row ${selectedId===e.id?'selected':''}" onclick="selectEmployee('${e.id}')">
+      <div>
+        <div class="emp-name">${e.name}</div>
+        <div class="emp-id">${e.id}</div>
+      </div>
+      <div><span class="role-badge">${ROLE_MAP[e.type]}</span></div>
+      <div class="dept-text">${e.dept.slice(0,6)}</div>
+    </div>
+  `).join('');
+}
+
+function selectEmployee(id) {
+  selectedId = id;
+  renderEmployeeList();
+  const e = employees.find(x => x.id === id);
+  if (!e) return;
+  const gross = calcGross(e);
+  const d = calcDeductions(e);
+  const net = gross - d.total;
+
+  document.getElementById('payslipEmpty').style.display = 'none';
+  document.getElementById('payslipContent').style.display = 'block';
+  document.getElementById('payslipContent').innerHTML = `
+    <div class="payslip-header">
+      <div class="payslip-header-top">
+        <div>
+          <div class="payslip-emp-name">${e.name}</div>
+          <div class="payslip-emp-id">${e.id}</div>
+        </div>
+        <span class="payslip-type-badge">${e.type.replace('Employee','')}</span>
+      </div>
+      <div class="payslip-meta">
+        <div class="meta-item"><div class="meta-key">Department</div><div class="meta-val">${e.dept}</div></div>
+        <div class="meta-item"><div class="meta-key">Grade</div><div class="meta-val">${e.grade}</div></div>
+        <div class="meta-item"><div class="meta-key">Rating</div><div class="meta-val">${e.rating}</div></div>
+        ${e.type==='FullTimeEmployee'?`<div class="meta-item"><div class="meta-key">Days Present</div><div class="meta-val">${e.daysPresent} / 26</div></div>`:''}
+        ${e.type==='PartTimeEmployee'?`<div class="meta-item"><div class="meta-key">Hours Worked</div><div class="meta-val">${e.hoursWorked} hrs</div></div>`:''}
+        ${e.type==='ContractEmployee'?`<div class="meta-item"><div class="meta-key">Contract Fee</div><div class="meta-val">${fmt(e.contractFee)}</div></div>`:''}
+        <div class="meta-item"><div class="meta-key">Base Salary</div><div class="meta-val">${fmt(e.base)}</div></div>
+      </div>
+    </div>
+
+    <div class="payslip-section">
+      <div class="section-title">Earnings</div>
+      <div class="pay-row"><span class="label">Base Salary</span><span class="amount">${fmt(e.base)}</span></div>
+      <div class="pay-row"><span class="label">Grade Multiplier (${e.grade} × ${GRADE_MULT[e.grade]})</span><span class="amount">${fmt(e.base * GRADE_MULT[e.grade])}</span></div>
+      <div class="pay-row"><span class="label">Gross Salary (calculated)</span><span class="amount">${fmt(gross)}</span></div>
+    </div>
+
+    <div class="divider-line"></div>
+
+    <div class="payslip-section">
+      <div class="section-title">Deductions</div>
+      <div class="pay-row"><span class="label">PF (12% of Basic)</span><span class="amount deduct">− ${fmt(d.pf)}</span></div>
+      <div class="pay-row"><span class="label">ESI (0.75%)</span><span class="amount deduct">− ${fmt(d.esi)}</span></div>
+      <div class="pay-row"><span class="label">Health Insurance</span><span class="amount deduct">− ${fmt(d.hi)}</span></div>
+      <div class="pay-row"><span class="label">Income Tax (Monthly)</span><span class="amount deduct">− ${fmt(d.tax)}</span></div>
+      <div class="pay-row"><span class="label">Total Deductions</span><span class="amount deduct">− ${fmt(d.total)}</span></div>
+    </div>
+
+    <div class="divider-line"></div>
+
+    <div class="pay-row total-row">
+      <span>Net Take-Home Pay</span>
+      <span class="amount">${fmt(net)}</span>
+    </div>
+  `;
+}
+
+function applyFilters() { renderEmployeeList(); }
+
+function sortBy(mode) {
+  sortMode = sortMode === mode ? null : mode;
+  document.getElementById('sortSal').classList.toggle('active', sortMode==='salary');
+  document.getElementById('sortName').classList.toggle('active', sortMode==='name');
+  renderEmployeeList();
+}
+
+function renderHistory() {
+  document.getElementById('historyBody').innerHTML = employees.map(e => {
+    const gross = calcGross(e);
+    const d = calcDeductions(e);
+    const net = gross - d.total;
+    return `<tr>
+      <td><strong>${e.name}</strong><br><span style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">${e.id}</span></td>
+      <td><span class="badge badge-blue">${e.type.replace('Employee','')}</span></td>
+      <td>${e.dept}</td>
+      <td style="font-family:var(--mono)">${e.grade}</td>
+      <td class="mono">${fmt(e.base)}</td>
+      <td class="mono">${fmt(gross)}</td>
+      <td class="mono" style="color:var(--red)">− ${fmt(d.total)}</td>
+      <td class="mono" style="color:var(--green);font-weight:600">${fmt(net)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDeductions() {
+  const totalPF = employees.reduce((s,e)=>s+calcDeductions(e).pf,0);
+  const totalESI = employees.reduce((s,e)=>s+calcDeductions(e).esi,0);
+  const totalTax = employees.reduce((s,e)=>s+calcDeductions(e).tax,0);
+
+  document.getElementById('deductGrid').innerHTML = `
+    <div class="deduction-card">
+      <div class="deduct-title">Total PF Contributions</div>
+      <div class="deduct-val">${fmt(totalPF)}</div>
+      <div class="deduct-sub">12% of Basic × ${employees.length} employees</div>
+    </div>
+    <div class="deduction-card">
+      <div class="deduct-title">Total ESI Contributions</div>
+      <div class="deduct-val">${fmt(totalESI)}</div>
+      <div class="deduct-sub">0.75% of Gross Salary</div>
+    </div>
+    <div class="deduction-card">
+      <div class="deduct-title">Total Income Tax</div>
+      <div class="deduct-val">${fmt(totalTax)}</div>
+      <div class="deduct-sub">Indian IT Slabs FY 2025-26</div>
+    </div>
+  `;
+
+  document.getElementById('deductBody').innerHTML = employees.map(e => {
+    const d = calcDeductions(e);
+    return `<tr>
+      <td><strong>${e.name}</strong></td>
+      <td class="mono">${fmt(d.pf)}</td>
+      <td class="mono">${fmt(d.esi)}</td>
+      <td class="mono">${fmt(d.hi)}</td>
+      <td class="mono">${fmt(d.tax)}</td>
+      <td class="mono" style="font-weight:600">${fmt(d.total)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderLeave() {
+  document.getElementById('leaveBody').innerHTML = employees.map(e => {
+    const total = 12;
+    const used = Math.floor(Math.random() * 5); // simulated
+    const remaining = total - used;
+    let badgeClass = 'badge-green', status = 'Sufficient';
+    if (remaining <= 3) { badgeClass='badge-red'; status='Critical'; }
+    else if (remaining <= 6) { badgeClass='badge-orange'; status='Low'; }
+    return `<tr>
+      <td><strong>${e.name}</strong><br><span style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">${e.id}</span></td>
+      <td>${e.dept}</td>
+      <td>${total} days</td>
+      <td>${used} days</td>
+      <td>${remaining} days</td>
+      <td><span class="badge ${badgeClass}">${status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────────
+function navigate(view, el) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-'+view).classList.add('active');
+
+  const badges = {
+    dashboard: 'Feature 10: Role-Based Access',
+    history: 'Feature 7: Payroll History',
+    deductions: 'Feature 9: Tax & Benefits',
+    leave: 'Feature 6: Leave Management',
+  };
+  document.getElementById('featureBadge').textContent = badges[view] || '';
+}
+
+// ── ADD EMPLOYEE ─────────────────────────────────────────────────────
+function addEmployee() {
+  const id = document.getElementById('newId').value.trim().toUpperCase();
+  const name = document.getElementById('newName').value.trim();
+  const type = document.getElementById('newType').value;
+  const dept = document.getElementById('newDept').value;
+  const grade = document.getElementById('newGrade').value;
+  const base = parseFloat(document.getElementById('newSalary').value);
+  const rating = document.getElementById('newRating').value;
+  const daysPresent = parseInt(document.getElementById('newDays').value);
+
+  if (!id || !name || isNaN(base) || base <= 0) {
+    showToast('⚠ Please fill all required fields correctly.');
+    return;
+  }
+  if (employees.find(e => e.id === id)) {
+    showToast('⚠ Employee ID already exists.');
+    return;
+  }
+
+  employees.push({ id, name, dept, grade, base, rating, type, daysPresent, hoursWorked: null, contractFee: null });
+  document.getElementById('addModal').classList.remove('open');
+  renderStats();
+  renderEmployeeList();
+  renderHistory();
+  renderDeductions();
+  renderLeave();
+  showToast('✓ Employee ' + name + ' added successfully.');
+}
+
+// ── EXPORT CSV ───────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['ID','Name','Type','Department','Grade','Rating','Base Salary','Gross','Net Pay']];
+  employees.forEach(e => {
+    const gross = calcGross(e);
+    const net = gross - calcDeductions(e).total;
+    rows.push([e.id, e.name, e.type, e.dept, e.grade, e.rating, e.base.toFixed(2), gross.toFixed(2), net.toFixed(2)]);
+  });
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'payroll_export.csv'; a.click();
+  showToast('✓ CSV exported successfully.');
+}
+
+function copyCode() {
+  const code = document.querySelector('.code-block').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    showToast('✓ Code copied to clipboard.');
+    document.getElementById('codeModal').classList.remove('open');
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+renderStats();
+renderEmployeeList();
+renderHistory();
+renderDeductions();
+renderLeave();
+</script>
+</body>
+</html>
